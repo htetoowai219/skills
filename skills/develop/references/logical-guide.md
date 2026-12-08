@@ -19,7 +19,7 @@ Work in dependency order (adapted to the plan's **Build Approach**):
 
 ### A. Data & Persistence Layer
 - Implement schemas/migrations matching the plan's Data Model (types, nullability, foreign keys, unique constraints).
-- **Apply and verify when possible:** Run the project's migration/schema push tool against the local dev DB (or SQLite file) and verify clean execution. If no local DB is running and cannot be started automatically, record that under `## Implementation Notes` and in `Heads up` so `/check verify` knows.
+- **Validate & safely apply migrations:** Generate and statically check/dry-run the schema or migration first. Never start, stop, or modify host/system services. Apply automatically only when targeting a workspace-local, non-destructive dev database (e.g., a local SQLite file or already-running project dev DB); ask `you` before running any destructive or non-local migration. If no project dev DB is reachable, record the pending migration command under `## Implementation Notes` and in `Heads up` so `you` or `/check verify` knows.
 
 ### B. Core Domain Logic & State Rules
 - Implement calculations, state transitions, and business invariants using the exact **Value Sourcing** rules in the plan.

@@ -78,14 +78,14 @@ Work through unchecked `## Build Plan` tasks in order on the main thread:
 1. **Keep complexity proportional to `Project Mode`:**
    - **Casual / Hobby:** Write clean, direct, flat code. Zero unnecessary interfaces, factories, or enterprise wrappers. Only install packages the plan calls for.
    - **Prototype / MVP:** Modular, readable code with input validation at boundaries, clean state handling, and working empty/loading/error states.
-   - **Production / Commercial:** Full type safety (no lazy `any` escapes), strict boundary validation, ownership/RBAC enforcement, pagination, idempotency where specified, live-applied migrations, and complete error handling.
+   - **Production / Commercial:** Full type safety (no lazy `any` escapes), strict boundary validation, ownership/RBAC enforcement, pagination, idempotency where specified, verified schema migrations, and complete error handling.
 2. **Deviation Discipline (Minor Tweaks vs. Major Deviations):**
    - **Minor unavoidable tweak** (e.g., library version API syntax difference, splitting a helper file cleanly, adjusting a local port or CSS variable name while keeping the same behavior): proceed and log a 1-line bullet under `## Implementation Notes` in `docs/scope/plans/<NN-slug>.md`.
    - **Major deviation** (changing data model relationships, swapping libraries, altering API route contracts, or dropping/changing an `AC-N`): **STOP immediately before writing the deviation.** Explain the blocker concisely and ask `you` via interactive picker (`ask_question` / `AskUserQuestion` / plain text):
      - `Approve plan adjustment & continue in /develop` (update the plan doc sections + `## Implementation Notes`, then build)
      - `Stop & revise in /architect first`
 3. **Clean up superseded code:** Whenever a task replaces an old handler, mock, or helper, delete the dead code and dangling imports in the same pass—never leave old and new implementations side by side unless the plan explicitly specifies a dual-run migration.
-4. **Apply migrations live:** If a task creates or alters a database schema/migration and a local database is active, run the migration/push command and confirm it succeeds—a generated but unapplied migration is not done.
+4. **Verify & safely apply migrations:** If a task creates or alters a database schema/migration, generate and statically validate/dry-run it first (e.g., schema check, SQL diff, or migration lint). Never start, stop, or alter host/system services. Apply automatically only for non-destructive changes against a clearly project-scoped dev database (such as a workspace SQLite file or already-running local dev container); if the migration is destructive (drops/resets data), the target DB is non-local or unclear, or no project dev DB is reachable, ask `you` before running it or log the pending migration command under `## Implementation Notes` and `Heads up`.
 
 ### Step 3: Build & Typecheck Sanity Gate
 
